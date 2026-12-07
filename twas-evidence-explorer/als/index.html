@@ -86,11 +86,34 @@ async function loadALSDataset(){
  const genes=p.g.map(([gene,studies,score,novelty,functions],i)=>({gene,rank:i+1,score,studies,novelty,functions,nLayers:0,counts:{}}));
  const gwas=["Nicolas et al. 2018","Nicolas et al. 2018","Nicolas et al. 2018","Nicolas et al. 2018","Nicolas et al. 2018","Nicolas et al. 2018","van Rheenen et al. 2021","van Rheenen et al. 2021","Benyamin et al. 2017","van Rheenen et al. 2016","van Rheenen et al. 2021","van Rheenen et al. 2021","Original case-control cohort; Nicolas et al. 2018","van Rheenen et al. 2021","van Rheenen et al. 2021","Project MinE","van Rheenen et al. 2021","van Rheenen et al. 2021","van Rheenen et al. 2021"];
  const context=["13 brain/spinal cord regions","42 tissues","48 tissues","Brain, pituitary, blood","Brain tissues, skeletal muscle, blood","48 tissues","Brain tissues","DLPFC","Brain RNA-seq and blood","13 brain/spinal cord tissues","13 brain/spinal cord tissues","Cortex and DLPFC","Brain/spinal cord, muscle, blood","Brain, motor cortex, blood","Brain, nerve, other tissues","14 brain/spinal cord and peripheral regions","DLPFC single-nucleus cell populations","Whole blood","49 tissues"];
+ const titles=[
+  "Multiple-Tissue Integrative Transcriptome-Wide Association Studies Discovered New Genes Associated With Amyotrophic Lateral Sclerosis",
+  "Type 2 Diabetes Mellitus and Amyotrophic Lateral Sclerosis: Genetic Overlap, Causality, and Mediation",
+  "Overlapping Genetic Architecture Between Schizophrenia and Neurodegenerative Disorders",
+  "An Integrative Transcriptome-Wide Analysis of Amyotrophic Lateral Sclerosis for the Identification of Potential Genetic Markers and Drug Candidates",
+  "Causal Inference of Genetic Variants and Genes in Amyotrophic Lateral Sclerosis",
+  "Functional characterisation of the amyotrophic lateral sclerosis risk locus GPX3/TNIP1",
+  "Alternative polyadenylation transcriptome-wide association study identifies APA-linked susceptibility genes in brain disorders",
+  "Identifying novel genes for amyotrophic lateral sclerosis by integrating human brain proteomes with genome-wide association data",
+  "Identifying Candidate Genes Associated with Sporadic Amyotrophic Lateral Sclerosis via Integrative Analysis of Transcriptome-Wide Association Study and Messenger RNA Expression Profile",
+  "Integrative genetic analysis illuminates ALS heritability and identifies risk genes",
+  "Sex-specific risk loci and modified MEF2C expression in ALS",
+  "Genome-Wide and Transcriptome-Wide Association Studies on Northern New England and Ohio Amyotrophic Lateral Sclerosis Cohorts",
+  "Causal relationship and shared genes between air pollutants and amyotrophic lateral sclerosis: A large-scale genetic analysis",
+  "Harnessing transcriptomic signals for amyotrophic lateral sclerosis to identify novel drugs and enhance risk prediction",
+  "Genomic and Functional studies identify RPSA as a risk gene for ALS and other neurological diseases",
+  "Synaptic Plasticity Fragility Underlies a Microglial Pruning Continuum in Major Depressive Disorder and Amyotrophic Lateral Sclerosis",
+  "Single-nucleus transcriptome-wide association study of human brain disorders",
+  "Genetically Predicted Blood DNA Methylation Reveals Putative Regulatory Signals Associated with ALS Risk",
+  "Investigating the shared genetic architecture between post-traumatic stress disorder and neurodegenerative diseases: a large-scale genomewide cross-trait analysis"
+];
+ const studyLabels=p.s.map((s,i)=>i===11?'Li S et al. (2024)':i===12?'Li Z et al. (2024)':s);
+ if(titles.length!==p.s.length||new Set(studyLabels).size!==p.s.length)throw Error('Study metadata mismatch');
  const records=p.r.map(([gi,si,src,mask])=>{
-  const g=genes[gi],study=p.s[si];if(!g||!study)throw Error('Invalid gene or study index');
+  const g=genes[gi],study=studyLabels[si];if(!g||!study)throw Error('Invalid gene or study index');
   const layerKeys=[];
   for(let j=0;j<layers.length;j++)if(mask&(1<<j)){layerKeys.push('L'+j);g.counts['L'+j]=(g.counts['L'+j]||0)+1;}
-  return {gene:g.gene,study,source:p.o[src]||'',link:'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(study+' amyotrophic lateral sclerosis transcriptome-wide association'),gwas:gwas[si]||'',context:context[si]||'',layers:layerKeys};
+  return {gene:g.gene,study,source:p.o[src]||'',link:'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(titles[si]),gwas:gwas[si]||'',context:context[si]||'',layers:layerKeys};
  });
  for(const g of genes)g.nLayers=Object.keys(g.counts).length;
  if(genes.length!==482||p.s.length!==19||records.length!==789)throw Error('Unexpected evidence data size');
