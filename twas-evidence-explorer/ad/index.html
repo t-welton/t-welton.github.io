@@ -58,12 +58,34 @@ async function loadADDataset(){
  const specs=[["Expression TWAS","eTWAS","Genetically predicted gene expression"],["Splicing TWAS","sTWAS","Genetically predicted RNA splicing"],["GWAS replication","GWAS rep.","Independent GWAS replication"],["QTL replication","QTL rep.","Independent reference replication"],["Cross-tissue / region","Cross-tissue","Cross-tissue or region support"],["Cross-ancestry","Cross-ancestry","Cross-ancestry support"],["Conditional / joint","Conditional","Conditional or joint analysis"],["Gene fine-mapping","Fine-map","Gene-level statistical fine-mapping"],["Regulatory variant","Regulatory","Regulatory variant evidence"],["Colocalisation","Coloc","Colocalisation evidence"],["MR / causal","MR","Mendelian randomisation or causal evidence"],["Observed AD transcriptomics","Observed RNA","Observed Alzheimer's disease transcriptomic evidence"],["Pathology / clinical / imaging","Path./clinical","Pathology, clinical or imaging evidence"],["Proteomic / PWAS","Protein","Proteomic or protein-wide association evidence"],["Experimental / functional","Experimental","Experimental or functional validation evidence"]];
  const layers=specs.map((sp,j)=>({key:'L'+j,label:sp[0],short:sp[1],description:sp[2]}));
  const genes=p.g.map(([gene,studies,score,status],i)=>({gene,rank:i+1,score,studies,status,nLayers:0,counts:{}}));
+ const titles=[
+  "Multi-Ancestry Transcriptome-Wide Association Studies of Cognitive Function, White Matter Hyperintensity, and Alzheimer's Disease",
+  "Genetically regulated expression in late-onset Alzheimer's disease implicates risk genes within known and novel loci",
+  "An analysis of genetically regulated gene expression across multiple tissues implicates novel gene candidates in Alzheimer's disease",
+  "Multi-tissue neocortical transcriptome-wide association study implicates 8 genes across 6 genomic loci in Alzheimer's disease",
+  "Bayesian genome-wide TWAS with reference transcriptomic data of brain and blood tissues identified 141 risk genes for Alzheimer's disease dementia",
+  "Prediction of Alzheimer's Disease-Associated Genes by Integration of GWAS Summary Data and Expression Data",
+  "Defining functional variants associated with Alzheimer's disease in the induced immune response",
+  "Hippocampal transcriptome-wide association study and neurobiological pathway analysis for Alzheimer's disease",
+  "Cell-type-aware transcriptome-wide association studies identify 91 independent risk genes for Alzheimer's disease dementia",
+  "Brain and blood transcriptome-wide association studies identify five novel genes associated with Alzheimer's disease",
+  "Integrative transcriptome analyses of the aging brain implicate altered splicing in Alzheimer's disease susceptibility",
+  "Computational and functional prioritization identifies genes that rescue behavior and reduce tau protein in fly and human cell models of Alzheimer disease",
+  "A transcriptome-wide association study of Alzheimer's disease using prediction models of relevant tissues identifies novel candidate susceptibility genes",
+  "A transcriptome-wide association study identifies novel blood-based gene biomarker candidates for Alzheimer's disease risk",
+  "A splicing transcriptome-wide association study identifies novel altered splicing for Alzheimer's disease susceptibility",
+  "Multi-ancestry transcriptome-wide association study reveals shared and population-specific genetic effects in Alzheimer disease",
+  "Integrative multi-omics approaches identify molecular pathways and improve Alzheimer's disease risk prediction",
+  "Identification of highly reliable risk genes for Alzheimer's disease through joint-tissue integrative analysis",
+  "Brain transcriptome-wide association study reveals selective long-term potentiation enrichment and negative directional skew of senescence-regulation pathways in Alzheimer's disease"
+];
+ if(titles.length!==p.s.length)throw Error('Study metadata mismatch');
  const records=p.r.map(([gi,si,src,mask,ci])=>{
   const g=genes[gi],study=p.s[si],source=p.o[src]||'';
   if(!g||!study)throw Error('Invalid gene or study index');
   const layerKeys=[];
   for(let j=0;j<layers.length;j++)if(mask&(1<<j)){layerKeys.push('L'+j);g.counts['L'+j]=(g.counts['L'+j]||0)+1;}
-  const link=source.match(/https?:\/\/[^\s|]+/)?.[0]||'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(study+' Alzheimer disease transcriptome-wide association');
+  const link='https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(titles[si]);
   return {gene:g.gene,study,source,link,context:p.c[ci]||'',layers:layerKeys};
  });
  for(const g of genes)g.nLayers=Object.keys(g.counts).length;
@@ -145,7 +167,7 @@ function highlight(){ui.grid.querySelectorAll('.tile.selected').forEach(el=>el.c
 function referenceCard(r){
  const safeLink=r.link&&/^https:\/\//.test(r.link)?r.link:'';
  const gw=r.gwas?`<span class="pill">${esc(r.gwas)}</span>`:'';
- return `<article class="record"><div class="studyname">${esc(r.study)}</div>${gw}${r.context?`<div class="fact"><b>Tissue / context:</b> ${esc(r.context)}</div>`:''}<div class="sourceline">${safeLink?`<a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">View publication ↗</a>`:'No publication link recorded'}${r.source?`<div><b>Source:</b> ${esc(r.source)}</div>`:''}</div></article>`;
+ return `<article class="record"><div class="studyname">${esc(r.study)}</div>${gw}${r.context?`<div class="fact"><b>Tissue / context:</b> ${esc(r.context)}</div>`:''}<div class="sourceline">${safeLink?`<a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">Find publication on PubMed ↗</a>`:'No publication link recorded'}${r.source?`<div><b>Source:</b> ${esc(r.source)}</div>`:''}</div></article>`;
 }
 function detailCell(gene,key){const l=layerMap.get(key),rr=getRefs(gene,key).slice().sort((a,b)=>a.study.localeCompare(b.study)),n=count(gene,key);
  $('detailKicker').classList.remove('hidden');$('detailKicker').textContent=disease+' · GENE × EVIDENCE';$('detailTitle').innerHTML=`<i>${esc(gene)}</i> / ${esc(l.label)}`;$('detailDescription').classList.remove('hidden');$('detailDescription').textContent=l.description;
