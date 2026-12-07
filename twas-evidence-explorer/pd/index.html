@@ -53,6 +53,19 @@ h1{font-size:clamp(24px,3.2vw,37px);line-height:1.1;margin:12px 0 7px;letter-spa
 
 'use strict';
 const ALL=JSON.parse(document.getElementById('embedded-data').textContent);
+const titles={
+  "Li et al. 2019 Nat Commun": "Prioritizing Parkinson's disease genes using population-scale transcriptomic data",
+  "Wu et al. 2024": "Joint-tissue integrative analysis identifies high-risk genes for Parkinson's disease",
+  "Bledsoe et al. 2025": "Neuroimaging transcriptomic analyses of Parkinson's disease highlight molecular, cellular, and neurobiological mechanisms",
+  "Chew et al. 2024": "Transcriptomic imputation of genetic risk variants uncovers novel whole-blood biomarkers of Parkinson's disease",
+  "Li et al. 2023 Human Molecular Genetics": "Integration of transcriptome-wide association study with neuronal dysfunction assays provides functional genomics evidence for Parkinson's disease genes",
+  "Shi et al. 2024": "Joint analysis of proteome, transcriptome, and multi-trait analysis to identify novel Parkinson's disease risk genes",
+  "Lee et al. 2026": "Sex-Stratified Multi-Omics Identifies Sexually Dimorphic Molecular Targets in Parkinson's Disease",
+  "Yao et al. 2021 npj Parkinson's Disease": "A transcriptome-wide association study identifies susceptibility genes for Parkinson's disease",
+  "Kia et al. 2021 JAMA Neurology": "Identification of Candidate Parkinson Disease Genes by Integrating Genome-Wide Association Study, Expression, and Epigenetic Data Sets",
+  "Zhou et al. 2023": "Brain Proteome-Wide and Transcriptome-Wide Association Studies, Bayesian Colocalization, and Mendelian Randomization Analyses Reveal Causal Genes of Parkinson's Disease"
+};
+for(const r of ALL.PD.records){if(!titles[r.study])throw Error('Study metadata mismatch');r.link='https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(titles[r.study]);}
 const $=id=>document.getElementById(id);
 const ui={search:$('search'),subset:$('subset'),sort:$('sort'),layer:$('layer'),grid:$('mapgrid'),tooltip:$('tooltip')};
 const disease='PD';
@@ -125,7 +138,7 @@ function highlight(){ui.grid.querySelectorAll('.tile.selected').forEach(el=>el.c
 function referenceCard(r){
  const safeLink=r.link&&/^https:\/\//.test(r.link)?r.link:'';
  const gw=r.gwas?`<span class="pill">${esc(r.gwas)}</span>`:'';
- return `<article class="record"><div class="studyname">${esc(r.study)}</div>${gw}${r.context?`<div class="fact"><b>Tissue / context:</b> ${esc(r.context)}</div>`:''}<div class="sourceline">${safeLink?`<a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">Open source publication ↗</a>`:'No publication link recorded'}${r.source?`<div><b>Source:</b> ${esc(r.source)}</div>`:''}</div></article>`;
+ return `<article class="record"><div class="studyname">${esc(r.study)}</div>${gw}${r.context?`<div class="fact"><b>Tissue / context:</b> ${esc(r.context)}</div>`:''}<div class="sourceline">${safeLink?`<a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">Find publication on PubMed ↗</a>`:'No publication link recorded'}${r.source?`<div><b>Source:</b> ${esc(r.source)}</div>`:''}</div></article>`;
 }
 function detailCell(gene,key){const l=layerMap.get(key),rr=getRefs(gene,key).slice().sort((a,b)=>a.study.localeCompare(b.study)),n=count(gene,key);
  $('detailKicker').classList.remove('hidden');$('detailKicker').textContent=disease+' · GENE × EVIDENCE';$('detailTitle').innerHTML=`<i>${esc(gene)}</i> / ${esc(l.label)}`;$('detailDescription').classList.remove('hidden');$('detailDescription').textContent=l.description;
